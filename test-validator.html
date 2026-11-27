@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Encord Floating Validator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f2f5;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .demo-label {
+      padding: 30px;
+      color: #555;
+    }
+
+    #validator {
+      position: fixed;
+      top: 100px;
+      right: 40px;
+      width: 340px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.15);
+      overflow: hidden;
+      z-index: 9999;
+    }
+
+    #header {
+      background: #242936;
+      color: white;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+      user-select: none;
+    }
+
+    #header button {
+      background: transparent;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    #content {
+      padding: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #444;
+      margin: 10px 0 4px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      font: inherit;
+    }
+
+    textarea {
+      height: 75px;
+      resize: vertical;
+    }
+
+    .check-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    #result {
+      margin-top: 13px;
+      padding: 10px;
+      background: #f5f6f8;
+      border-radius: 7px;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    #restore {
+      display: none;
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 12px 16px;
+      background: #242936;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="demo-label">
+    <h2>Floating Validator Preview</h2>
+    <p>Try dragging the validator by its title bar.</p>
+  </div>
+
+  <div id="validator">
+    <div id="header">
+      <strong>✦ Encord Verb Validator</strong>
+      <button onclick="minimizeValidator()">−</button>
+    </div>
+
+    <div id="content">
+      <p style="font-size:13px;color:#666;margin-top:0">
+        Enter a caption, verb, and object to check guideline compliance and field matching.
+      </p>
+
+      <label for="caption">CAPTION</label>
+      <textarea id="caption"
+        placeholder="e.g. pick up the rightmost black plastic can from the shelf with the right hand"></textarea>
+
+      <label for="verb-input">VERB (optional)</label>
+      <input id="verb-input" type="text" placeholder="e.g. pick up">
+
+      <label for="object-input">OBJECT (optional)</label>
+      <input id="object-input" type="text" placeholder="e.g. rightmost black plastic can">
+
+      <button class="check-btn" onclick="checkCaption()">
+        Validate Caption &amp; Fields
+      </button>
+
+      <div id="result">
+        Your validation result will appear here.
+      </div>
+    </div>
+  </div>
+
+  <button id="restore" onclick="restoreValidator()">
+    ✦ Open Validator
+  </button>
+
+  <script src="test-validator.js"></script>
+
+  <script>
+    function checkCaption() {
+      const caption = document.getElementById("caption").value;
+      const verbInput = document.getElementById("verb-input").value;
+      const objectInput = document.getElementById("object-input").value;
+
+      const result = validateCaption(caption);
+      const expectedVerb = result.verb;
+      const expectedObject = extractObject(caption, expectedVerb);
+      const verbMatch = validateFieldMatch(verbInput, expectedVerb, "VERB");
+      const objectMatch = validateFieldMatch(objectInput, expectedObject, "OBJECT");
+
+      document.getElementById("result").textContent =
+        "Detected verb: " + (expectedVerb || "(none)") +
+        "\nDetected object: " + (expectedObject || "(none)") +
+        "\nVerb status: " + result.status +
+        "\n\nExplanation: " + result.message +
+        "\nRecommendation: " + result.suggestion +
+        (expectedVerb ? "\n\nVERB field: " + verbMatch.status + " (" + verbMatch.message + ")" : "") +
+        (expectedObject ? "\nOBJECT field: " + objectMatch.status + " (" + objectMatch.message + ")" : "");
+    }
+
+    function minimizeValidator() {
+      document.getElementById("validator").classList.add("hidden");
+      document.getElementById("restore").style.display = "block";
+    }
+
+    function restoreValidator() {
+      document.getElementById("validator").classList.remove("hidden");
+      document.getElementById("restore").style.display = "none";
+    }
+
+    const panel = document.getElementById("validator");
+    const header = document.getElementById("header");
+
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    header.addEventListener("mousedown", function(event) {
+      if (event.target.tagName === "BUTTON") return;
+
+      dragging = true;
+      offsetX = event.clientX - panel.offsetLeft;
+      offsetY = event.clientY - panel.offsetTop;
+    });
+
+    document.addEventListener("mousemove", function(event) {
+      if (!dragging) return;
+
+      panel.style.left = (event.clientX - offsetX) + "px";
+      panel.style.top = (event.clientY - offsetY) + "px";
+      panel.style.right = "auto";
+    });
+
+    document.addEventListener("mouseup", function() {
+      dragging = false;
+    });
+  </script>
+</body>
+</html>

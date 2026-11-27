@@ -1,0 +1,21 @@
+
+{
+  "manifest_version": 3,
+  "name": "Encord Verb Validator",
+  "version": "1.0.0",
+  "description": "Checks Encord captions against annotation verb guidelines.",
+  "permissions": [],
+  "host_permissions": [
+    "https://app.encord.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://app.encord.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
